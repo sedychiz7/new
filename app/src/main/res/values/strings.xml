@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SoundCircle</string>
+    <string name="tagline">One phone plays, everyone listens on their own Bluetooth earphones, in sync.</string>
+    <string name="your_name">Your name</string>
+    <string name="host_circle">Start a circle</string>
+    <string name="join_circle">Join a circle</string>
+    <string name="how_title">How it works</string>
+    <string name="how_body">The host shares music, videos, photos, any app\'s audio or their microphone. Everyone else joins over the same Wi-Fi (or the host\'s hotspot) and hears it on their own earphones, kept in sync.\n\nPhones that support Bluetooth LE Audio broadcast (Auracast) can also send audio straight to several LE Audio earbuds: turn on Audio sharing in Bluetooth settings, then start a circle.</string>
+
+    <string name="playing_on">Audio out: %1$s</string>
+    <string name="broadcast_active">Auracast broadcast is on: LE Audio earbuds near you can tune in to this phone directly.</string>
+    <string name="broadcast_supported">This phone supports Auracast. To reach LE Audio earbuds without the app, turn on Audio sharing / Auracast in Bluetooth settings.</string>
+    <string name="broadcast_unsupported">This phone can\'t broadcast Bluetooth audio to several earbuds, so listeners join with their own phone over Wi-Fi.</string>
+    <string name="bluetooth_off">Bluetooth is off.</string>
+    <string name="bluetooth_settings">Bluetooth settings</string>
+
+    <string name="nearby_circles">Circles nearby</string>
+    <string name="searching_hint">Looking on this Wi-Fi… Make sure you\'re on the same network or the host\'s hotspot.</string>
+    <string name="join_by_code">Or join with the host\'s code</string>
+    <string name="join">Join</string>
+    <string name="back">Back</string>
+
+    <string name="join_code">Join code: %1$s</string>
+    <string name="host_hint">Friends open SoundCircle on the same Wi-Fi or your hotspot and tap Join.</string>
+    <string name="share_what">Share</string>
+    <string name="src_app_audio">Phone audio</string>
+    <string name="src_mic">Microphone</string>
+    <string name="src_music">Music file</string>
+    <string name="src_video">Video</string>
+    <string name="src_photos">Photos</string>
+    <string name="app_audio_hint">Now play something in any app (music, YouTube, games). Some apps block capture; their audio stays silent.</string>
+    <string name="live_hint">Live audio reaches listeners about 0.3 s after you hear it.</string>
+    <string name="now_sharing">Sharing: %1$s</string>
+    <string name="listeners_count">Listeners (%1$d)</string>
+    <string name="no_listeners">Nobody has joined yet.</string>
+    <string name="end_circle">End circle</string>
+    <string name="previous">Previous</string>
+    <string name="next">Next</string>
+    <string name="stop">Stop</string>
+    <string name="need_mic_permission">Microphone permission is needed to share live audio.</string>
+    <string name="error_mic">Couldn\'t open the microphone: %1$s</string>
+    <string name="error_app_audio">Couldn\'t capture phone audio: %1$s</string>
+
+    <string name="status_connecting">Connecting…</string>
+    <string name="status_connected">Connected</string>
+    <string name="status_reconnecting">Connection lost, retrying…</string>
+    <string name="status_disconnected">Disconnected</string>
+    <string name="waiting_for_host">Waiting for the host to share something</string>
+    <string name="volume">Volume</string>
+    <string name="earphone_delay">Earphone delay: %1$d ms</string>
+    <string name="earphone_delay_hint">If you hear the group slightly early or late, slide to line it up.</string>
+    <string name="network_rtt">Network round trip: %1$d ms</string>
+    <string name="leave">Leave circle</string>
+
+    <string name="channel_session">Active circle</string>
+    <string name="hosting_notification">Hosting %1$s</string>
+    <string name="listening_notification">Listening to %1$s</string>
+</resources>
