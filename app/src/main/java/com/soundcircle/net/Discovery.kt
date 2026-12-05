@@ -95,6 +95,12 @@ class Discovery(context: Context) {
     companion object {
         private const val TAG = "Discovery"
 
+        fun isOnWifi(context: Context): Boolean {
+            val cm = context.getSystemService(android.net.ConnectivityManager::class.java)
+            val caps = cm.getNetworkCapabilities(cm.activeNetwork ?: return false) ?: return false
+            return caps.hasTransport(android.net.NetworkCapabilities.TRANSPORT_WIFI)
+        }
+
         /** Best-guess LAN address of this phone, shown so people can join by hand. */
         fun localIpv4(): String? = runCatching {
             NetworkInterface.getNetworkInterfaces().toList()

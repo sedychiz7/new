@@ -8,10 +8,27 @@ Most phones can stream Bluetooth audio to **only one** headset at a time (A2DP i
 
 | Path | How it works | Works on |
 |---|---|---|
-| **Wi-Fi relay** (main path) | The host phone streams to the listeners' phones over Wi-Fi or the host's hotspot. Each listener plays the stream on their own Bluetooth earphones. A shared clock keeps everyone together. | Any Android 10+ phone and any Bluetooth earphones |
+| **Wi-Fi relay** (main path) | The host phone streams to the listeners' phones over a local network. Each listener plays the stream on their own Bluetooth earphones. A shared clock keeps everyone together. | Any Android 10+ phone and any Bluetooth earphones |
 | **Auracast / LE Audio broadcast** | The host phone broadcasts over Bluetooth LE Audio, and any number of LE Audio earbuds tune in directly, with no app on the listener side. | Android 13+ phones that support LE Audio broadcast, and LE Audio earbuds |
 
 **Auracast limitation:** Android only lets system apps start an Auracast broadcast. The broadcast API is `@SystemApi`, so no store app can call it. SoundCircle checks whether the phone supports it (`BluetoothAdapter.isLeAudioBroadcastSourceSupported`) and shows when a broadcast is active. It also links to Bluetooth settings, where the user turns on **Audio sharing** (Pixel, Android 16) or **Auracast** (Samsung). After that, everything the host plays in SoundCircle goes to every tuned-in earbud. You can use both paths at once: Auracast earbuds listen to the host directly, and everyone else joins over Wi-Fi.
+
+## Connecting without Wi-Fi
+
+A circle doesn't need a router or internet. There are three ways to connect:
+
+| Situation | What to do |
+|---|---|
+| Everyone is on the same Wi-Fi | Nothing extra. Listeners find the circle automatically under **Join a circle**. |
+| **No Wi-Fi** (park, bus, camping) | On the host, tap **Create hotspot**. The host phone starts its own Wi-Fi network and shows a QR code. Listeners tap **Join a circle → Scan QR code**, tap Connect when Android asks, and they're in. |
+| The in-app hotspot can't start | Turn on the phone's regular hotspot in Settings. When listeners connect to it, SoundCircle finds the circle automatically. |
+
+How the in-app hotspot works:
+- The host uses Android's *local-only hotspot* (`WifiManager.startLocalOnlyHotspot`). Android generates the network name and password, and the hotspot shares no mobile data. The QR code uses the standard `WIFI:T:WPA;S:…;P:…;;` format, so a phone's camera app can scan it too.
+- Listeners join with `WifiNetworkSpecifier`, which only needs a one-tap confirmation, and the app binds itself to that network. When they leave, the phone returns to its usual networks. The host listens on a fixed port (47800), so listeners don't need mDNS on the hotspot. They look for the host at the network gateway, then the DHCP server, then the `.1` address.
+- Permissions: *Nearby Wi-Fi devices* on Android 13+ (flagged `neverForLocation`). On Android 10–12, Android requires Location permission and Location turned on to start a hotspot. SoundCircle never reads the location.
+- Scanning uses Google's code scanner (Play services), so the app doesn't need camera permission. On phones without Play services, listeners can type the network name and password instead.
+- Known Android limitation: some phones can't run the app's hotspot while the regular tethering hotspot is on, or while connected to Wi-Fi. The app shows what to switch off and offers the regular-hotspot route.
 
 ## What the host can share
 
@@ -37,7 +54,8 @@ Some apps block audio capture (often DRM video apps). Their sound stays silent f
 
 ```
 app/src/main/java/com/soundcircle/
-├── net/            Wire protocol, clock sync, sync math, HTTP media server, mDNS discovery
+├── net/            Wire protocol, clock sync, sync math, HTTP media server, mDNS discovery,
+│                   offline hotspot (LocalHotspot host side, HotspotClient listener side, WifiQr)
 │   ├── Protocol.kt         [type u8][len i32][payload] frames, JSON control + binary audio
 │   ├── ClockSync.kt        NTP-style offset estimate (uses the lowest round-trip sample)
 │   ├── Sync.kt             Pure drift-correction rules (unit-tested)
@@ -65,7 +83,7 @@ Requirements: JDK 17+ and the Android SDK (platform 36).
 ```
 
 ```bash
-./gradlew testDebugUnitTest      # protocol, clock sync, drift logic, HTTP range serving
+./gradlew testDebugUnitTest      # protocol, clock sync, drift logic, HTTP range serving, Wi-Fi QR codes
 ```
 
 ```bash
@@ -75,10 +93,10 @@ Requirements: JDK 17+ and the Android SDK (platform 36).
 The release build is signed with the local debug key so it can be installed for testing. Set up a real signing config before publishing.
 
 ## Try it
-1. Install the APK on two or more Android phones (Android 10 or newer) on the same Wi-Fi. Or turn on a hotspot on the host phone and connect the others to it.
+1. Install the APK on two or more Android phones (Android 10 or newer). Put them on the same Wi-Fi, or skip Wi-Fi entirely and use **Create hotspot** on the host (step 3).
 2. Pair each phone with its own Bluetooth earphones.
-3. On the host phone: **Start a circle** → choose **Music file**, **Video**, **Photos**, **Phone audio** or **Microphone**.
-4. On every other phone: **Join a circle** → tap the circle.
+3. On the host phone: **Start a circle**. With no Wi-Fi, tap **Create hotspot** and show the QR code. Then choose **Music file**, **Video**, **Photos**, **Phone audio** or **Microphone**.
+4. On every other phone: **Join a circle**, then tap the circle, or tap **Scan QR code** if the host made a hotspot.
 
 ## Known limitations / next steps
 - **Bandwidth:** live audio is uncompressed PCM, about 1.5 Mbit/s per listener (about 0.75 Mbit/s for the mic). That's fine on home Wi-Fi for roughly 10 listeners. The next step is Opus encoding (`MediaCodec`, Android 10+).

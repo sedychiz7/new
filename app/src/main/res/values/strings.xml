@@ -6,7 +6,7 @@
     <string name="host_circle">Start a circle</string>
     <string name="join_circle">Join a circle</string>
     <string name="how_title">How it works</string>
-    <string name="how_body">The host shares music, videos, photos, any app\'s audio or their microphone. Everyone else joins over the same Wi-Fi (or the host\'s hotspot) and hears it on their own earphones, kept in sync.\n\nPhones that support Bluetooth LE Audio broadcast (Auracast) can also send audio straight to several LE Audio earbuds: turn on Audio sharing in Bluetooth settings, then start a circle.</string>
+    <string name="how_body">The host shares music, videos, photos, any app\'s audio or their microphone. Everyone else hears it on their own earphones, kept in sync.\n\nNo Wi-Fi? The host taps Create hotspot and the host\'s phone becomes the network. Others scan its QR code to join. No router, no internet and no mobile data needed.\n\nPhones that support Bluetooth LE Audio broadcast (Auracast) can also send audio straight to several LE Audio earbuds: turn on Audio sharing in Bluetooth settings, then start a circle.</string>
 
     <string name="playing_on">Audio out: %1$s</string>
     <string name="broadcast_active">Auracast broadcast is on: LE Audio earbuds near you can tune in to this phone directly.</string>
@@ -52,6 +52,38 @@
     <string name="earphone_delay_hint">If you hear the group slightly early or late, slide to line it up.</string>
     <string name="network_rtt">Network round trip: %1$d ms</string>
     <string name="leave">Leave circle</string>
+
+    <string name="hotspot_title">Offline hotspot</string>
+    <string name="hotspot_offer">No Wi-Fi where you are? Make this phone the network. Others join by scanning a QR code. No internet or mobile data is used.</string>
+    <string name="hotspot_offer_no_wifi">You\'re not on Wi-Fi. Create a hotspot so others can join you.</string>
+    <string name="hotspot_start">Create hotspot</string>
+    <string name="hotspot_starting">Starting hotspot…</string>
+    <string name="hotspot_scan_hint">On each listener\'s phone: SoundCircle → Join a circle → Scan QR code. Or scan it with the camera app, then open SoundCircle.</string>
+    <string name="hotspot_qr">Hotspot QR code</string>
+    <string name="hotspot_details">Network: %1$s\nPassword: %2$s</string>
+    <string name="hotspot_no_internet">This hotspot is only for the circle: it doesn\'t share your mobile data.</string>
+    <string name="hotspot_stop">Turn off hotspot</string>
+    <string name="hotspot_err_mode">Couldn\'t start the hotspot while your phone\'s regular hotspot (tethering) is on. Turn it off and try again. On some phones you also need to turn off Wi-Fi.</string>
+    <string name="hotspot_err_location">Turn on Location, which Android needs to create a hotspot on this version. SoundCircle doesn\'t use your location.</string>
+    <string name="hotspot_err_permission">SoundCircle needs the Nearby devices permission (Location on older Android versions) to create a hotspot.</string>
+    <string name="hotspot_err_disallowed">Hotspots are blocked on this phone, for example by a work profile or your carrier.</string>
+    <string name="hotspot_err_channel">No free Wi-Fi channel. Try again in a moment.</string>
+    <string name="hotspot_err_generic">The hotspot couldn\'t start.</string>
+    <string name="hotspot_fallback">Another option: turn on your phone\'s regular hotspot in Settings. Once others connect to it, their SoundCircle finds your circle automatically.</string>
+    <string name="try_again">Try again</string>
+    <string name="open_settings">Open settings</string>
+
+    <string name="join_hotspot_title">Host made a hotspot?</string>
+    <string name="join_hotspot_body">Scan the QR code on the host\'s screen. You don\'t need Wi-Fi or internet.</string>
+    <string name="join_hotspot_scan">Scan QR code</string>
+    <string name="join_hotspot_type">Type it in</string>
+    <string name="join_hotspot_connecting">Connecting to %1$s… Tap Connect if Android asks.</string>
+    <string name="join_hotspot_err_network">Couldn\'t connect to the hotspot. Check that you\'re close to the host and the password is right.</string>
+    <string name="join_hotspot_err_host">Connected to the hotspot, but the circle didn\'t answer. Make sure the host still has the circle open.</string>
+    <string name="join_hotspot_err_qr">That QR code isn\'t a hotspot code.</string>
+    <string name="join_hotspot_err_scanner">The scanner isn\'t available on this phone. Type the network name and password instead.</string>
+    <string name="hotspot_name">Network name</string>
+    <string name="hotspot_password">Password</string>
 
     <string name="channel_session">Active circle</string>
     <string name="hosting_notification">Hosting %1$s</string>

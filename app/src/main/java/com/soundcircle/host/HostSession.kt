@@ -13,6 +13,8 @@ import com.soundcircle.net.Discovery
 import com.soundcircle.net.Frame
 import com.soundcircle.net.FrameReader
 import com.soundcircle.net.FrameWriter
+import com.soundcircle.net.HotspotCredentials
+import com.soundcircle.net.LocalHotspot
 import com.soundcircle.net.Frames
 import com.soundcircle.net.MediaHttpServer
 import com.soundcircle.net.MediaState
@@ -55,7 +57,18 @@ data class HostState(
     val photos: List<Uri> = emptyList(),
     val photoIndex: Int = 0,
     val error: String? = null,
+    val hotspot: HotspotState = HotspotState(),
+    /** False when the host isn't on any Wi-Fi: listeners can only reach it via the hotspot. */
+    val onWifi: Boolean = true,
 )
+
+data class HotspotState(
+    val status: Status = Status.OFF,
+    val credentials: HotspotCredentials? = null,
+    val failure: LocalHotspot.Reason? = null,
+) {
+    enum class Status { OFF, STARTING, ON, FAILED }
+}
 
 /**
  * The host side of a circle: accepts listeners, streams live audio to them,
@@ -67,6 +80,7 @@ class HostSession(private val context: Context, sessionName: String) {
     private val main = Handler(Looper.getMainLooper())
     private val http = MediaHttpServer()
     private val discovery = Discovery(context)
+    private val hotspot = LocalHotspot(context)
     private val clients = CopyOnWriteArrayList<Client>()
     private val ids = AtomicInteger(1)
     private var server: ServerSocket? = null
@@ -96,11 +110,11 @@ class HostSession(private val context: Context, sessionName: String) {
 
     fun start() {
         val httpPort = http.start()
-        val s = ServerSocket(0)
+        val s = try { ServerSocket(Protocol.DEFAULT_PORT) } catch (_: IOException) { ServerSocket(0) }
         server = s
         Thread({ acceptLoop(s, httpPort) }, "host-accept").start()
         discovery.advertise(_state.value.sessionName, s.localPort)
-        _state.update { it.copy(address = Discovery.localIpv4(), port = s.localPort) }
+        _state.update { it.copy(address = Discovery.localIpv4(), port = s.localPort, onWifi = Discovery.isOnWifi(context)) }
         main.post(beacon)
         Log.i(TAG, "Hosting on ${s.localPort}, media on $httpPort")
     }
@@ -108,6 +122,7 @@ class HostSession(private val context: Context, sessionName: String) {
     fun stop() {
         main.removeCallbacksAndMessages(null)
         stopLive()
+        hotspot.stop()
         discovery.stopAdvertising()
         player.release()
         val bye = JSONObject().put("reason", "The host ended the circle").toString().toByteArray()
@@ -119,6 +134,36 @@ class HostSession(private val context: Context, sessionName: String) {
             leaving.forEach { it.sayBye(bye) }
             http.stop()
         }, "host-stop").start()
+    }
+
+    // ---- Offline hotspot ----------------------------------------------------
+
+    /** Turns this phone into the network, for groups with no Wi-Fi around. */
+    fun startHotspot() {
+        _state.update { it.copy(hotspot = HotspotState(HotspotState.Status.STARTING)) }
+        hotspot.start(
+            onStarted = { creds ->
+                _state.update { it.copy(hotspot = HotspotState(HotspotState.Status.ON, creds)) }
+                // The hotspot is a new network interface: re-announce so mDNS covers it too.
+                server?.let { discovery.advertise(_state.value.sessionName, it.localPort) }
+                main.postDelayed({ _state.update { it.copy(address = Discovery.localIpv4()) } }, 1500)
+            },
+            onFailed = { reason ->
+                _state.update { it.copy(hotspot = HotspotState(HotspotState.Status.FAILED, failure = reason)) }
+            },
+            onStopped = {
+                _state.update { it.copy(hotspot = HotspotState()) }
+            },
+        )
+    }
+
+    fun hotspotPermissionDenied() {
+        _state.update { it.copy(hotspot = HotspotState(HotspotState.Status.FAILED, failure = LocalHotspot.Reason.PERMISSION)) }
+    }
+
+    fun stopHotspot() {
+        hotspot.stop()
+        _state.update { it.copy(hotspot = HotspotState()) }
     }
 
     // ---- What to share ------------------------------------------------------

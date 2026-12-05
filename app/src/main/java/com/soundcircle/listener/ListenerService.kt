@@ -44,6 +44,8 @@ class ListenerService : Service() {
     override fun onDestroy() {
         Sessions.listener.value?.stop()
         Sessions.listener.value = null
+        // If we joined the host's hotspot, hand the phone back to its normal networks.
+        com.soundcircle.net.HotspotClient.release()
         super.onDestroy()
     }
 

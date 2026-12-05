@@ -57,6 +57,11 @@ dependencies {
     implementation("androidx.media3:media3-exoplayer:1.8.0")
     implementation("androidx.media3:media3-ui:1.8.0")
 
+    // Offline mode: draw the host's hotspot QR code, and scan it on listeners
+    // (Google's scanner UI: no camera permission needed in this app).
+    implementation("com.google.zxing:core:3.5.4")
+    implementation("com.google.android.gms:play-services-code-scanner:16.1.0")
+
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20250517")
 }

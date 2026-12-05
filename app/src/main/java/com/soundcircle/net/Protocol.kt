@@ -18,6 +18,12 @@ object Protocol {
     const val SERVICE_TYPE = "_soundcircle._tcp."
     const val VERSION = 1
 
+    /**
+     * Session port. Fixed so that a listener joining by hotspot QR code knows
+     * where to connect without mDNS; the host falls back to any free port.
+     */
+    const val DEFAULT_PORT = 47800
+
     /** Hard cap on a single frame, protects listeners from a corrupt stream. */
     const val MAX_FRAME = 1 shl 20
 

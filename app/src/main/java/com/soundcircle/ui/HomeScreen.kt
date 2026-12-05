@@ -87,7 +87,10 @@ fun JoinScreen(onBack: () -> Unit, onJoin: (SessionInfo) -> Unit) {
     val sessions by discovery.sessions.collectAsState()
     var manual by remember { mutableStateOf("") }
 
-    Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back)) }
             Text(stringResource(R.string.join_circle), style = MaterialTheme.typography.titleLarge)
@@ -115,6 +118,7 @@ fun JoinScreen(onBack: () -> Unit, onJoin: (SessionInfo) -> Unit) {
                 }
             }
         }
+        HotspotJoinCard(onJoined = onJoin)
         SectionCard {
             Text(stringResource(R.string.join_by_code), style = MaterialTheme.typography.titleSmall)
             OutlinedTextField(

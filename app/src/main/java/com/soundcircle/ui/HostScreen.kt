@@ -107,6 +107,22 @@ fun HostScreen(session: HostSession, onEnd: () -> Unit) {
         }
     }
 
+    // Hotspot: Android 13+ asks for "nearby Wi-Fi devices"; older versions for location.
+    val hotspotPermissions = if (android.os.Build.VERSION.SDK_INT >= 33) {
+        arrayOf(Manifest.permission.NEARBY_WIFI_DEVICES)
+    } else {
+        arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
+    }
+    val hotspotPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
+        if (result.values.all { it }) session.startHotspot() else session.hotspotPermissionDenied()
+    }
+    fun startHotspot() {
+        val granted = hotspotPermissions.all {
+            ContextCompat.checkSelfPermission(context, it) == PackageManager.PERMISSION_GRANTED
+        }
+        if (granted) session.startHotspot() else hotspotPermission.launch(hotspotPermissions)
+    }
+
     val pickMusic = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         uri?.let { keep(it); session.playFile(it, isVideo = false) }
     }
@@ -129,6 +145,8 @@ fun HostScreen(session: HostSession, onEnd: () -> Unit) {
             )
             Text(stringResource(R.string.host_hint), style = MaterialTheme.typography.bodySmall)
         }
+
+        HotspotCard(state.hotspot, state.onWifi, onStart = ::startHotspot, onStop = session::stopHotspot)
 
         SectionCard {
             Text(stringResource(R.string.share_what), style = MaterialTheme.typography.titleSmall)
